@@ -1,29 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'order_provider.dart';
 
-class OrderListScreen extends StatelessWidget {
+class OrderListScreen extends ConsumerWidget {
   const OrderListScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final orders = ref.watch(ordersProvider);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Orders'),
       ),
       body: ListView.builder(
-        itemCount: 10,
+        itemCount: orders.length,
         itemBuilder: (context, index) {
-          final orderId = 'ORD-${1000 + index}';
+          final order = orders[index];
           return ListTile(
             leading: const CircleAvatar(
               child: Icon(Icons.shopping_bag),
             ),
-            title: Text('Order $orderId'),
-            subtitle: const Text('Status: Pending\nTotal: \$150.00'),
+            title: Text('Order ${order.id}'),
+            subtitle: Text('Status: ${order.status}\nTotal: ₹${order.totalAmount.toStringAsFixed(2)}'),
             trailing: const Icon(Icons.chevron_right),
             isThreeLine: true,
             onTap: () {
-              context.go('/orders/$orderId');
+              context.go('/orders/${order.id}');
             },
           );
         },
